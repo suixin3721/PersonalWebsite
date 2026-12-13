@@ -1,0 +1,168 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import TimelineItem from '../components/TimelineItem.astro';
+import ThoughtCard from '../components/ThoughtCard.astro';
+import { contact } from '../config';
+
+const [aboutEntry] = await getCollection('about');
+const [skillsEntry] = await getCollection('skills');
+const about = aboutEntry?.data;
+const skillGroups = skillsEntry?.data.groups ?? [];
+
+const aboutRendered = aboutEntry ? await render(aboutEntry) : undefined;
+const AboutContent = aboutRendered?.Content;
+
+const projects = (await getCollection('projects')).sort((a, b) => {
+  const aTime = a.data.date?.getTime() ?? 0;
+  const bTime = b.data.date?.getTime() ?? 0;
+  return bTime - aTime;
+});
+
+const experience = (await getCollection('experience')).sort((a, b) => {
+  return (a.data.order ?? 999) - (b.data.order ?? 999);
+});
+
+const thoughts = (await getCollection('thoughts'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+const hasEmail = contact.email.includes('@');
+---
+
+<BaseLayout>
+  <section class="mx-auto flex max-w-5xl flex-col gap-6 px-6 pb-16 pt-20 sm:pt-28">
+    <p class="text-sm font-medium uppercase tracking-widest text-teal-700 dark:text-teal-400">
+      {about?.role ?? 'TBD'}
+    </p>
+    <h1 class="max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">{about?.name ?? 'TBD'}</h1>
+    <p class="max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-400">
+      {about?.tagline ?? 'TBD'}
+    </p>
+    {
+      AboutContent && (
+        <div class="content max-w-2xl text-slate-600 dark:text-slate-400">
+          <AboutContent />
+        </div>
+      )
+    }
+    <div class="flex flex-wrap gap-3 pt-2">
+      <a
+        href="#projects"
+        class="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+      >
+        查看项目
+      </a>
+      {
+        hasEmail && (
+          <a
+            href={`mailto:${contact.email}`}
+            class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium transition hover:border-slate-400 dark:border-slate-700 dark:hover:border-slate-500"
+          >
+            邮箱联系
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  <Section id="projects" title="精选项目" actionHref="/projects/" actionLabel="全部项目 →">
+    {
+      projects.length > 0 ? (
+        <div class="grid gap-4 sm:grid-cols-2">
+          {projects.map((project) => (
+            <ProjectCard project={project} />
+          ))}
+        </div>
+      ) : (
+        <p class="text-sm text-slate-500">暂无项目。</p>
+      )
+    }
+  </Section>
+
+  <Section id="experience" title="经历">
+    {
+      experience.length > 0 ? (
+        <ol>
+          {experience.map((item) => (
+            <TimelineItem item={item} />
+          ))}
+        </ol>
+      ) : (
+        <p class="text-sm text-slate-500">暂无经历。</p>
+      )
+    }
+  </Section>
+
+  <Section id="skills" title="技能">
+    {
+      skillGroups.length > 0 ? (
+        <div class="space-y-6">
+          {skillGroups.map((group) => (
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-start">
+              <h3 class="w-32 shrink-0 text-sm font-medium text-slate-500">{group.name}</h3>
+              <div class="flex flex-wrap gap-2">
+                {group.items.map((item) => (
+                  <span class="rounded-full border border-slate-200 px-3 py-1 text-sm dark:border-slate-800">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p class="text-sm text-slate-500">暂无技能。</p>
+      )
+    }
+  </Section>
+
+  <Section id="thoughts" title="最新思考" actionHref="/thoughts/" actionLabel="全部思考 →">
+    {
+      thoughts.length > 0 ? (
+        <div class="grid gap-4 sm:grid-cols-3">
+          {thoughts.map((thought) => (
+            <ThoughtCard thought={thought} />
+          ))}
+        </div>
+      ) : (
+        <p class="text-sm text-slate-500">暂无内容。</p>
+      )
+    }
+  </Section>
+
+  <Section id="contact" title="联系方式">
+    <p class="text-sm text-slate-600 dark:text-slate-400">欢迎通过邮箱与我联系。</p>
+    <div class="mt-4 flex flex-col gap-2 text-sm">
+      <p>
+        邮箱：
+        {
+          hasEmail ? (
+            <a
+              href={`mailto:${contact.email}`}
+              class="text-teal-700 hover:underline dark:text-teal-400"
+            >
+              {contact.email}
+            </a>
+          ) : (
+            <span class="text-slate-500">{contact.email}（待补充）</span>
+          )
+        }
+      </p>
+      {
+        contact.links.map((link) => (
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noreferrer"
+            class="text-teal-700 hover:underline dark:text-teal-400"
+          >
+            {link.label} →
+          </a>
+        ))
+      }
+    </div>
+  </Section>
+</BaseLayout>

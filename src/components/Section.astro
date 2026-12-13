@@ -1,0 +1,29 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  actionHref?: string;
+  actionLabel?: string;
+}
+
+const { id, title, actionHref, actionLabel } = Astro.props;
+---
+
+<section id={id} class="scroll-mt-24 border-t border-slate-100 py-16 dark:border-slate-900">
+  <div class="mx-auto max-w-5xl px-6">
+    <div class="mb-8 flex items-baseline justify-between gap-4">
+      <h2 class="text-2xl font-semibold tracking-tight">{title}</h2>
+      {
+        actionHref && actionLabel && (
+          <a
+            href={actionHref}
+            class="shrink-0 text-sm text-teal-700 hover:underline dark:text-teal-400"
+          >
+            {actionLabel}
+          </a>
+        )
+      }
+    </div>
+    <slot />
+  </div>
+</section>

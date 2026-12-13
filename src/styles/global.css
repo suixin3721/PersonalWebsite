@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-white text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200;
+}
+
+/* 正文排版：不引入额外插件，保持纯 Tailwind */
+.content > :where(p, ul, ol, blockquote, pre, table) {
+  @apply my-4 leading-7;
+}
+
+.content > :where(h2, h3, h4) {
+  @apply mt-8 mb-3 font-semibold tracking-tight;
+}
+
+.content > h2 {
+  @apply text-xl;
+}
+
+.content > h3 {
+  @apply text-lg;
+}
+
+.content ul {
+  @apply list-disc pl-6;
+}
+
+.content ol {
+  @apply list-decimal pl-6;
+}
+
+.content a {
+  @apply text-teal-700 underline underline-offset-2 dark:text-teal-400;
+}
+
+.content code {
+  @apply rounded bg-slate-100 px-1.5 py-0.5 text-sm dark:bg-slate-800;
+}
+
+.content pre {
+  @apply overflow-x-auto rounded-lg bg-slate-900 p-4 text-sm text-slate-100;
+}
+
+.content pre code {
+  @apply bg-transparent p-0;
+}
+
+.content blockquote {
+  @apply border-l-4 border-slate-200 pl-4 text-slate-600 dark:border-slate-700 dark:text-slate-400;
+}

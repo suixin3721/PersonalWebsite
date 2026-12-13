@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { site } from '../../config';
+
+const projects = (await getCollection('projects')).sort((a, b) => {
+  const aTime = a.data.date?.getTime() ?? 0;
+  const bTime = b.data.date?.getTime() ?? 0;
+  return bTime - aTime;
+});
+---
+
+<BaseLayout title={`项目 · ${site.name}`}>
+  <div class="mx-auto max-w-5xl px-6 py-16">
+    <a href="/" class="text-sm text-slate-500 hover:text-slate-900 dark:hover:text-white">← 返回首页</a>
+    <h1 class="mt-6 text-3xl font-bold tracking-tight">项目</h1>
+    <p class="mt-2 text-slate-600 dark:text-slate-400">精选项目与作品。</p>
+
+    {
+      projects.length > 0 ? (
+        <div class="mt-10 grid gap-4 sm:grid-cols-2">
+          {projects.map((project) => (
+            <ProjectCard project={project} />
+          ))}
+        </div>
+      ) : (
+        <p class="mt-10 text-sm text-slate-500">暂无项目。</p>
+      )
+    }
+  </div>
+</BaseLayout>
