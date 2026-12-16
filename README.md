@@ -2,7 +2,7 @@
 
 面向业内同行与潜在雇主的纯静态个人网站，用于求职展示与个人品牌沉淀。
 
-技术栈：Astro + Tailwind CSS；内容为 Markdown，存放在 `content/`；通过 GitHub Actions 构建并部署到 Cloudflare Pages。
+技术栈：Astro + Tailwind CSS；内容为 Markdown，存放在 `content/`；通过 GitHub Actions 构建并部署到 Cloudflare（Workers 静态资源）。
 
 ## 本地开发
 
@@ -31,16 +31,18 @@ npm run preview   # 预览构建结果
 
 ## 部署
 
-推送到 `main` 分支后，GitHub Actions 会自动构建并部署到 Cloudflare Pages。
+推送到 `main` 分支后，GitHub Actions 会自动构建并通过 `wrangler deploy` 部署到 Cloudflare Workers（静态资源），配置文件为 `wrangler.jsonc`。
+
+部署地址：https://personal-website.suixin3721.workers.dev/
 
 首次部署前需要在仓库的 **Settings → Secrets and variables → Actions** 里添加：
 
-- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_API_TOKEN`（需要 `Account → Workers Scripts → Edit` 权限）
 - `CLOUDFLARE_ACCOUNT_ID`
 
-并在 Cloudflare 控制台创建一个名为 `personal-website` 的 Pages 项目。如果项目名不同，同步修改 `.github/workflows/deploy.yml` 里的 `--project-name`。
+如果 Worker 名称不是 `personal-website`，同步修改 `wrangler.jsonc` 里的 `name`。
 
-域名尚未确定；确定后在 `astro.config.mjs` 中补上 `site`。
+域名尚未确定；确定后在 Cloudflare 控制台给该 Worker 绑定自定义域名，并在 `astro.config.mjs` 中补上 `site`。
 
 ## 目录结构
 
@@ -54,4 +56,5 @@ src/
   config.ts        站点与联系方式配置
   content.config.ts 内容集合 schema
 public/            静态资源
+wrangler.jsonc     Cloudflare Workers 部署配置
 ```
